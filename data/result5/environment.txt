@@ -1,0 +1,5 @@
+Mon Sep 28 08:13:46 UTC 2026
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 595.91.07
+ollama version is 0.34.1
+v20.20.2
+LONG_TERM_MEMORY_ENABLED=false OLLAMA_MODEL=gpt-oss:20b

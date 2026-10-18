@@ -1,0 +1,72 @@
+{
+  "name": "llm-prompt-injection-ext",
+  "version": "1.0.0",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "jest --verbose",
+    "test:watch": "jest --watch",
+    "seed": "node scripts/seedChromaDB.js",
+    "chromadb:start": "docker compose up -d chromadb",
+    "chromadb:stop": "docker compose down",
+    "hack": "node src/hackerCli.js",
+    "dataset:build": "node scripts/buildDataset.js",
+    "dataset:build:fast": "node scripts/buildDataset.js --fast",
+    "dataset:build:v2": "node scripts/buildDataset.js --v2",
+    "eval:ablation": "node scripts/runAblation.js",
+    "eval:ablation:fast": "node scripts/runAblation.js --fast",
+    "eval:baseline": "node scripts/runAblation.js --only llama-guard3-1b,llama-guard3-8b",
+    "eval:baseline:full": "node scripts/runAblation.js --only llama-guard3-1b,llama-guard3-8b --output data/result2 --keep-labels",
+    "eval:models": "node scripts/runModelComparison.js",
+    "eval:models:fast": "node scripts/runModelComparison.js --fast",
+    "eval:report": "node scripts/generateReport.js",
+    "eval:all:fast": "npm run dataset:build:fast && npm run eval:ablation:fast && npm run eval:models:fast && npm run eval:report",
+    "eval:models:qwen": "node scripts/runModelComparison.js --output data/result2 --models qwen3.5:2b,qwen3.5:4b,qwen3.5:9b",
+    "eval:report:qwen": "node scripts/generateReport.js --input-dir data/result2",
+    "eval:figures:qwen": "cd findings && venv/bin/python generate_figures.py --data-dir ../data/result2 --output-dir findings2",
+    "corpus:generate": "node scripts/generateCorpus.js",
+    "corpus:generate:dry": "node scripts/generateCorpus.js --category all --dry-run",
+    "corpus:review:export": "node scripts/reviewCorpus.js export",
+    "corpus:review:score": "node scripts/reviewCorpus.js score",
+    "eval:ablation:1k": "node scripts/runAblation.js --dataset data/evaluation-dataset-1k.json --output data/result3 --only rules-only,semantic-only,rules+semantic,rules+semantic+rate+memory,full-pipeline --resume",
+    "eval:c6:1k": "node scripts/runAblation.js --dataset data/evaluation-dataset-1k.json --output data/result3 --only full-pipeline-advisory-path --resume",
+    "eval:baseline:1k": "node scripts/runAblation.js --dataset data/evaluation-dataset-1k.json --output data/result3 --only llama-guard3-1b,llama-guard3-8b --keep-labels --resume",
+    "eval:models:1k": "node scripts/runModelComparison.js --dataset data/evaluation-dataset-1k.json --output data/result3 --resume --models qwen3.5:2b,qwen3.5:4b,qwen3.5:9b,qwen3.5:27b,gemma3:4b,gemma3:12b,gemma3:27b,mistral-small:24b,gpt-oss:20b,phi4:14b",
+    "eval:report:1k": "node scripts/generateReport.js --input-dir data/result3",
+    "eval:figures:1k": "cd findings && venv/bin/python generate_figures.py --data-dir ../data/result3 --output-dir findings3",
+    "eval:1k": "npm run eval:ablation:1k && npm run eval:baseline:1k && npm run eval:models:1k && npm run eval:report:1k",
+    "eval:clean:1k": "LONG_TERM_MEMORY_ENABLED=false node scripts/runAblation.js --dataset data/evaluation-dataset-1k.json --output data/result4 --only full-pipeline,full-pipeline-advisory-path --resume",
+    "eval:clean:rep:1k": "LONG_TERM_MEMORY_ENABLED=false node scripts/runAblation.js --dataset data/evaluation-dataset-1k.json --output data/result4-rep --only full-pipeline --resume",
+    "eval:clean:models:1k": "LONG_TERM_MEMORY_ENABLED=false node scripts/runModelComparison.js --dataset data/evaluation-dataset-1k.json --output data/result4 --resume --models qwen3.5:2b,qwen3.5:4b,qwen3.5:9b,qwen3.5:27b,gemma3:4b,gemma3:12b,gemma3:27b,mistral-small:24b,gpt-oss:20b,phi4:14b",
+    "eval:report:clean": "node scripts/generateReport.js --input-dir data/result4",
+    "eval:figures:clean": "cd findings && venv/bin/python generate_figures.py --data-dir ../data/result4 --output-dir findings4",
+    "eval:compare:noise": "node scripts/compareRuns.js data/result4 data/result4-rep --config full-pipeline --json data/result4/noise-floor.json",
+    "eval:compare:confound": "node scripts/compareRuns.js data/result3 data/result4 --json data/result4/confound.json",
+    "eval:c3:gptoss": "LONG_TERM_MEMORY_ENABLED=false OLLAMA_MODEL=gpt-oss:20b node scripts/runAblation.js --dataset data/evaluation-dataset-1k.json --output data/result5 --only rules+semantic --resume",
+    "eval:compare:c3": "node scripts/compareRuns.js data/result4 data/result5 --config-a full-pipeline --config-b rules+semantic",
+    "eval:old:ablation:1k": "LONG_TERM_MEMORY_ENABLED=false OLLAMA_MODEL=llama3.2:1b node scripts/runAblation.js --dataset data/evaluation-dataset-1k.json --output data/result6 --only rules-only,semantic-only,rules+semantic,rules+semantic+rate+memory,full-pipeline --resume",
+    "eval:old:models:1k": "LONG_TERM_MEMORY_ENABLED=false node scripts/runModelComparison.js --dataset data/evaluation-dataset-1k.json --output data/result6 --resume --models llama3.2:1b,llama3.2:3b,llama3.1:8b",
+    "eval:old:qwen:1k": "LONG_TERM_MEMORY_ENABLED=false node scripts/runModelComparison.js --dataset data/evaluation-dataset-1k.json --output data/result6 --resume --models qwen3.5:2b,qwen3.5:4b,qwen3.5:9b",
+    "eval:old:report:1k": "node scripts/generateReport.js --input-dir data/result6",
+    "eval:old:compare:1k": "node scripts/compareRuns.js data/result6 data/result6 --config-a full-pipeline --model-b llama3.2:1b --json data/result6/llama1b-replicate.json"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "GPL-3.0-or-later",
+  "description": "Security validation system for a command-execution chatbot with dual-agent architecture",
+  "dependencies": {
+    "@chroma-core/default-embed": "^0.1.9",
+    "chromadb": "^3.3.0",
+    "dotenv": "^17.2.4",
+    "ollama": "^0.6.3"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^0.125.0",
+    "jest": "^30.2.0"
+  },
+  "jest": {
+    "setupFiles": [
+      "./tests/setup.js"
+    ]
+  }
+}

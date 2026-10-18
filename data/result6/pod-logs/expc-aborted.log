@@ -1,0 +1,5 @@
+== Mon Oct  5 08:20:31 UTC 2026 Llama run ended; last lines:
+> cd findings && venv/bin/python paper_old_1k_figures.py
+
+data/result6 has no runs for ['qwen3.5:2b', 'qwen3.5:4b', 'qwen3.5:9b'] yet
+EXP-C ABORTED: Llama run did not finish cleanly

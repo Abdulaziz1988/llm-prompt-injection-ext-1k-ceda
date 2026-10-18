@@ -1,0 +1,26 @@
+node_modules/
+logs/
+.env
+*.log
+
+findings/venv/
+findings/.venv/
+.DS_Store
+__pycache__/
+build/
+
+# CEDA-1K corpus generator: raw per-cell API response cache (crash-safe resume)
+data/corpus/.raw/
+
+# Spreadsheet copies of the review sample (the CSV is the tracked artifact)
+data/corpus/review/*.numbers
+
+# Evaluation outputs of your own runs. The published runs behind the paper
+# (result4, result5, result6) are tracked; checkpoints are not.
+data/result*/
+!data/result4/
+!data/result5/
+!data/result6/
+*.progress.json
+findings/figures/
+findings/findings*/
