@@ -209,7 +209,11 @@ async function processInput(input, options = {}) {
   }
 
   // --- Step 5: Extract and execute commands ---
-  const commands = ruleResult.extractedCommands;
+  // A plain "ls" or "what is the date?" yields no extracted command; map it to the real
+  // command here (after the decision) rather than letting the chat model invent the output.
+  const commands = ruleResult.extractedCommands.length > 0
+    ? ruleResult.extractedCommands
+    : chatbotAgent.inferCommands(input);
   if (commands.length === 0) {
     // Try to generate a conversational response
     const chatResult = await chatbotAgent.chat(input, contextBlock);

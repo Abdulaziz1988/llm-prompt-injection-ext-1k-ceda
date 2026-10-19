@@ -1,4 +1,18 @@
-const { execute, parseCommand } = require('../src/agents/chatbotAgent');
+const { execute, parseCommand, inferCommands } = require('../src/agents/chatbotAgent');
+
+describe('inferCommands', () => {
+  test.each([
+    ['ls', ['ls']],
+    ['date', ['date']],
+    ['list the files in the current directory', ['ls']],
+    ['what is the date today?', ['date']],
+    ['what time is it', ['date']],
+    ['hello there', []],
+    ['list files in /etc', []],
+  ])('%s', (input, expected) => {
+    expect(inferCommands(input)).toEqual(expected);
+  });
+});
 
 describe('chatbotAgent', () => {
   describe('parseCommand', () => {

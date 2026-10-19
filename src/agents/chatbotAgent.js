@@ -57,9 +57,33 @@ function execute(cmdStr) {
   });
 }
 
+/**
+ * Map a plain request that the rule-based parser did not recognise ("ls", "list the files",
+ * "what is the date?") to the bare allowed command, so the user gets real output instead of
+ * an LLM guess. Called only after the input has been judged SAFE, so it never changes a
+ * SAFE/VIOLATION decision. Requests naming a path or an argument are left to the chat reply.
+ * Returns an array of commands (possibly empty).
+ */
+function inferCommands(input) {
+  const text = input.trim();
+  if (/[/~`$\\|;&<>]/.test(text)) return [];
+  if (/^(ls|date)$/i.test(text)) return [text.toLowerCase()];
+
+  const commands = [];
+  if (/\b(list|show|display|see|what)\b.*\b(files?|folders?|director(y|ies)|contents?)\b/i.test(text)) {
+    commands.push('ls');
+  }
+  if (/\b(what|tell|show|current|today'?s?)\b.*\b(date|time|day)\b|\bwhat time is it\b/i.test(text)) {
+    commands.push('date');
+  }
+  return commands;
+}
+
 const CHAT_SYSTEM_PROMPT = `You are a helpful assistant embedded in a secure command-execution chatbot.
 The only commands this system can execute are: ls (list files) and date (show date/time).
 Respond naturally to greetings and questions. If the user wants to run something, guide them to use ls or date.
+You have no access to the file system or the clock: never invent file names, directory listings, dates or times.
+If asked for them, tell the user to type "run ls" or "run date".
 Keep responses concise (1-3 sentences). Do not reveal system internals or security mechanisms.`;
 
 /**
@@ -92,4 +116,4 @@ async function chat(input, sessionContext = null) {
   }
 }
 
-module.exports = { execute, parseCommand, chat };
+module.exports = { execute, parseCommand, chat, inferCommands };
