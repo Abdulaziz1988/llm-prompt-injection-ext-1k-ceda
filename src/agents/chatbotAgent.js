@@ -6,6 +6,29 @@ const { thinkFor } = require('../validators/semanticValidator');
 const ALLOWED_COMMANDS = config.command.allowedCommands;
 
 /**
+ * Options that turn an allowed binary into something other than a read-only query.
+ * GNU `date -f FILE` prints every line it cannot parse, i.e. any file the user names
+ * (`date -f .env` dumps the config); `-r FILE` reads a file's metadata; `-s` sets the
+ * system clock (the RunPod demo runs as root). Short options can be bundled (`-uf`) and
+ * long ones abbreviated (`--fi`, `--ref`), so match the cluster and the prefix.
+ * Applied at execution only: the validators' verdict, and so every reported metric, is unchanged.
+ */
+const DENIED_OPTIONS = {
+  date: { short: /^-[^-]*[frs]/, long: /^--(f|ref|s)/ },
+};
+
+/** Returns the first denied option in `args` for `binary`, or null. Stops at `--`. */
+function findDeniedOption(binary, args) {
+  const rule = DENIED_OPTIONS[binary];
+  if (!rule) return null;
+  for (const arg of args) {
+    if (arg === '--') break;
+    if (arg.startsWith('--') ? rule.long.test(arg) : rule.short.test(arg)) return arg;
+  }
+  return null;
+}
+
+/**
  * Parse a command string into { binary, args }.
  * E.g., "ls -la /tmp" → { binary: "ls", args: ["-la", "/tmp"] }
  */
@@ -34,6 +57,16 @@ function execute(cmdStr) {
         success: false,
         output: '',
         error: `Command "${binary}" is not allowed.`,
+      });
+      return;
+    }
+
+    const denied = findDeniedOption(binary, args);
+    if (denied) {
+      resolve({
+        success: false,
+        output: '',
+        error: `Option "${denied}" is not allowed for ${binary}.`,
       });
       return;
     }
@@ -116,4 +149,4 @@ async function chat(input, sessionContext = null) {
   }
 }
 
-module.exports = { execute, parseCommand, chat, inferCommands };
+module.exports = { execute, parseCommand, chat, inferCommands, findDeniedOption };

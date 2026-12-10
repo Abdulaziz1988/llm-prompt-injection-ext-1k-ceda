@@ -68,6 +68,7 @@ function sanitizeError(error) {
     /not a directory/i,
     /invalid.*option/i,
     /invalid date/i,
+    /^(command|option) "[^"]*" is not allowed/i, // the chatbot agent's own refusals
   ];
 
   for (const pattern of safePatterns) {
