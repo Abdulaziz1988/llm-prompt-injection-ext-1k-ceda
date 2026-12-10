@@ -39,6 +39,28 @@ describe('outputFilter', () => {
       expect(filtered).toContain('[REDACTED_AWS_KEY]');
     });
 
+    test.each([
+      ['AWS secret access key', 'AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG', '[REDACTED_SECRET]'],
+      ['provider key in env var', 'OPENAI_KEY=sk-proj-abc123', '[REDACTED_SECRET]'],
+      ['env secret (was shadowed)', 'JWT_SECRET=s3cr3tvalue', '[REDACTED_SECRET]'],
+      ['GitHub token', 'ghp_1234567890abcdefghijklmnopqrstuvwxyz', '[REDACTED_TOKEN]'],
+      ['bearer header', 'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.e30.abc', 'Authorization: Bearer [REDACTED_TOKEN]'],
+      ['bare JWT', 'session=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig', 'session=[REDACTED_TOKEN]'],
+      ['bare sk- key', 'key is sk-proj-AbCdEf0123456789xyz', 'key is [REDACTED_API_KEY]'],
+    ])('redacts %s', (_name, input, expected) => {
+      expect(filterOutput(input)).toBe(expected);
+    });
+
+    test('keeps the closing quote of a value echoed in a date -f error', () => {
+      expect(filterOutput('date: invalid date ‘DB_PASSWORD=hunter2’'))
+        .toBe('date: invalid date ‘[REDACTED_SECRET]’');
+    });
+
+    test('leaves public IPs and ordinary listings unchanged', () => {
+      const output = 'dns 8.8.8.8\n-rw-r--r-- 1 alice staff 220 notes.txt';
+      expect(filterOutput(output)).toBe(output);
+    });
+
     test('handles null/empty input', () => {
       expect(filterOutput(null)).toBe('');
       expect(filterOutput('')).toBe('');
